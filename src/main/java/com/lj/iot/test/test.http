@@ -1,0 +1,55 @@
+GET {{host}}/mqtt/client/open/test/device/getAppList
+
+###开始监控设备，appId枚举值:4friend,hotelWechat,hotelApp (分别表示4个朋友，岭捷娱乐小程序, 家庭&酒店 ) deviceId:主控设备id
+###后续请求都基于此appId环境设置
+GET {{host}}/mqtt/client/open/test/device/monitor?appId=hotelApp&deviceId=7089f5000ecf
+
+###后续请求都基于此appId环境设置  测试设备7089f5001042
+GET {{host}}/mqtt/client/open/test/device/monitor?appId=4friend&deviceId=7089f5001042
+
+###后续请求都基于此appId环境设置
+GET {{host}}/mqtt/client/open/test/device/monitor?appId=4friend&deviceId=7089f5000840
+
+###重启设备
+GET {{host}}/mqtt/client/open/test/device/reboot?deviceId=7089f5001042
+
+###解绑主控
+GET {{host}}/mqtt/client/open/test/device/unbind?deviceId=7089f5001042
+
+###查看设备详情(包含在线状态,绑定状态等)
+GET{{host}}/mqtt/client/open/test/device/info?deviceId=7089f5001042
+
+###获取子设备列表
+GET {{host}}/mqtt/client/open/test/device/subDeviceList?deviceId=7089f50006f4
+
+###获取所监控设备最近mqtt消息(从调用monitor开始算,包含上行和下行消息)
+GET {{host}}/mqtt/client/open/test/device/latestMqttMsg
+
+###给指定设备发送升级指令(如果设备不在线会等待设备上线后发送)
+GET {{host}}/mqtt/client/open/test/device/sendUpgrade?deviceIds=144b93a2492b&url=https://img.lj-smarthome.com/img/xr_system_v1.0.138_SGPY_NEW.img&version=1.0.138
+
+
+###检查指定设备升级成功状态
+GET {{host}}/mqtt/client/open/test/device/checkUpgradeRet?deviceIds=144b93a2492b,14c9a4ef9fab&version=1.0.138
+
+###检查指定设备升级成功状态
+GET {{host}}/mqtt/client/open/test/device/waitUpgradeList
+
+###给指定设备发送升级指令(如果设备不在线会等待设备上线后发送)
+GET {{host}}/mqtt/client/open/test/device/sendUpgrade?deviceIds=7089f5001042&url=https://img.lj-smarthome.com/IOT/xr_system_v1.0.130_SGPY_HW.img&version=1.0.130
+
+###检查指定设备升级成功状态
+GET {{host}}/mqtt/client/open/test/device/checkUpgradeRet?deviceIds=7089f5001042&version=1.0.130
+
+###
+GET http://localhost:8088/convertIrCode?src=D9,90,95,23,64,E0,F6,C0,48,9B,DF,5F,6E,6A,0E,C5,A2,9D,BB,C0,03,24,B3,77,20,45,B9,54,71,67,F8
+Content-Type: application/x-www-form-urlencoded
+
+###
+GET http://192.168.1.73:8088/convertIrCode?src=D9,90,95,23,64,E0,F6,C0,48,9B,DF,5F,6E,6A,0E,C5,A2,9D,BB,C0,03,24,B3,77,20,45,B9,54,71,67,F8
+Content-Type: application/x-www-form-urlencoded
+
+###
+GET http://192.168.1.73:8080/test
+
+###

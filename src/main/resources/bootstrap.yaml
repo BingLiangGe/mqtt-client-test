@@ -1,0 +1,150 @@
+spring:
+  application:
+    name: mqtt-client-test
+  cloud:
+    nacos:
+      # Nacos Config 配置项，对应 NacosConfigProperties 配置属性类
+      config:
+        server-addr: 192.168.1.73:8848 # Nacos 服务器地址
+        file-extension: yaml # 使用的 Nacos 配置集的 dataId 的文件拓展名，同时也是 Nacos 配置集的配置格式，默认为 properties  server-addr: 192.168.1.73:8848
+      discovery:
+        server-addr: 192.168.1.73:8848 # Nacos 服务器地址
+        enabled: false #如果不需要注册nacos对外提供服务，这个改为false
+  redis:
+    pool:
+      max-idle: 32
+      max-active: 32
+      max-wait: -1
+      min-idle: 4
+    #host: 192.168.1.73
+    #password: lj123
+    #port: 6379
+    host: 120.55.171.103
+    password: toor.2021
+    port: 6287
+  datasource:
+    druid: # Druid 【监控】相关的全局配置
+      web-stat-filter:
+        enabled: true
+      stat-view-servlet:
+        enabled: true
+        allow: # 设置白名单，不填则允许所有访问
+        url-pattern: /druid/*
+        login-username: # 控制台管理用户名和密码
+        login-password:
+      filter:
+        stat:
+          enabled: true
+          log-slow-sql: true # 慢 SQL 记录
+          slow-sql-millis: 2000
+          merge-sql: true
+        wall:
+          config:
+            multi-statement-allow: true
+    dynamic: # 多数据源配置
+      datasource:
+        master:
+          name: new_iot
+          url: jdbc:mysql://120.77.178.22:306/new_iot?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true&autoReconnect=true&connectTimeout=30000&socketTimeout=60000
+          username: new_iot_dev
+          password: 80f93268e8f9658
+        4friend:
+          name: new_iot
+          url: jdbc:mysql://47.100.211.192:3306/new_iot?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true&autoReconnect=true&connectTimeout=30000&socketTimeout=60000
+          username: root
+          password: lj2023@Root
+        hotelAppAndWechat:
+          name: new_iot
+          url: jdbc:mysql://120.77.178.22:306/new_iot?allowMultiQueries=true&useUnicode=true&useSSL=false&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&autoReconnect=true&nullCatalogMeansCurrent=true&autoReconnect=true&connectTimeout=30000&socketTimeout=60000
+          username: new_iot_dev
+          password: 80f93268e8f9658
+      druid: # Druid 【连接池】相关的全局配置
+        initial-size: 1 # 初始连接数
+        min-idle: 1 # 最小连接池数量
+        max-active: 20 # 最大连接池数量
+        max-wait: 600000 # 配置获取连接等待超时的时间，单位：毫秒
+        time-between-eviction-runs-millis: 60000 # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位：毫秒
+        min-evictable-idle-time-millis: 300000 # 配置一个连接在池中最小生存的时间，单位：毫秒
+        max-evictable-idle-time-millis: 900000 # 配置一个连接在池中最大生存的时间，单位：毫秒
+        validation-query: SELECT 1 FROM DUAL # 配置检测连接是否有效
+        test-while-idle: true
+        test-on-borrow: false
+        test-on-return: false
+
+server:
+  port: @server.port@
+
+management:
+  endpoints:
+    jmx:
+      exposure:
+        include: '*'
+    web:
+      exposure:
+        include: '*'
+    health:
+      show-details: always
+  server:
+    port: 8080
+
+mybatis-plus:
+  configuration:
+    #org.apache.ibatis.logging.nologging.NoLoggingImpl
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      # 那个字段是逻辑删除字段，也可以在字段上添加注解@TableLogic，在这里边配置是全局生效
+      logic-delete-field: deleted # 全局逻辑删除的实体字段名(since 3.3.0,配置后可以忽略不配置步骤2)
+      logic-delete-value: 1 # 逻辑已删除值(默认为 1)
+      logic-not-delete-value: 0 # 逻辑未删除值(默认为 0)
+      id-type: auto
+  type-handlers-package: com.baomidou.mybatisplus.extension.handlers
+
+logging:
+  baseUrl: ''
+  file:
+    name: ${logging.baseUrl}logs/${spring.application.name}.log
+  logback:
+    rollingpolicy:
+      max-file-size: 1GB
+      file-name-pattern: ${logging.baseUrl}logs/${spring.application.name}-%d{yyyy-MM-dd}.%i.log
+      max-history: 10
+    io:
+      netty:
+        channel:
+          DefaultChannelPipeline: info
+
+#线上环境默认关闭swagger调试页面，本地调试可打开使用
+swagger:
+  enable: false
+
+lj:
+  mqtt-client-test:
+    appList:
+      - id: 4friend
+        name: "4个朋友"
+      - id: hotelWechat
+        name: "岭捷娱乐棋牌室"
+      - id: hotelApp
+        name: "家庭&酒店"
+    mqttClientMap:
+      dev:
+        broker: tcp://47.107.109.90:1883
+        clientId: mqtt-client-test
+        username: mqtt-client-test
+        password: mqtt-client-test
+      4friend:
+        broker: tcp://47.100.211.192:1883
+        clientId: mqtt-client-test
+        username: mqtt-client-test
+        password: mqtt-client-test
+      hotelWechat:
+        broker: tcp://47.107.109.90:1883
+        clientId: mqtt-client-test
+        username: mqtt-client-test
+        password: mqtt-client-test
+      hotelApp:
+        broker: tcp://47.107.86.36:1883
+        clientId: mqtt-client-test
+        username: mqtt-client-test
+        password: mqtt-client-test

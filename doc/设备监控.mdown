@@ -1,0 +1,69 @@
+## 设备监控运维
+
+- 只在内网部署,内部监控运维使用,需要能ping通 192.168.1.73
+- 需要先修改本机电脑的host (windows电脑hosts文件在 C:\Windows\System32\drivers\etc\hosts)
+  - 在hosts文件末尾添加一行 192.168.1.73 dev.lj.com docker.lj.com
+
+### appId枚举
+
+- 4friend(4个朋友)
+- hotelWechat(岭捷娱乐-对应棋牌室环境)
+- hotelApp(家庭&酒店-除开4个朋友之外的)
+
+### 开始监控设备(只能填入主控设备id)
+
+`
+http://dev.lj.com:30080/hotel-gateway-web/mqtt/client/open/test/device/monitor?appId=4friend&deviceId=7089f5001042 
+`
+
+- 只有调用了monitor接口,才能调用后续的接口
+- 可复制相关url在浏览器请求,修改对应的appId和主控设备id即可
+
+### 查看设备详情
+
+`
+http://dev.lj.com:30080/hotel-gateway-web/mqtt/client/open/test/device/info?deviceId=7089f5001042
+`
+
+- 包含在线状态,绑定状态，userDevice字段为null表示未绑定
+
+### 获取子设备列表
+
+`
+http://dev.lj.com:30080/hotel-gateway-web/mqtt/client/open/test/device/subDeviceList?deviceId=7089f5001042
+`
+
+### 获取所监控设备最近mqtt消息
+
+`
+http://dev.lj.com:30080/hotel-gateway-web/mqtt/client/open/test/device/latestMqttMsg
+`
+
+- 只能获取从调用monitor开始的mqtt消息,包含上行和下行消息,最多100个消息
+- 心跳消息只会保存最近的一个
+
+### 重启主控
+
+`
+http://dev.lj.com:30080/hotel-gateway-web/mqtt/client/open/test/device/reboot?deviceId=7089f5001042
+`
+
+### 解绑主控
+
+`
+http://dev.lj.com:30080/hotel-gateway-web/mqtt/client/open/test/device/unbind?deviceId=7089f5001042
+`
+
+- 主控解绑未考虑缓存删除,未清除相关表数据:scene_device，user_clock，user_device_mode，user_device_rf_key，user_device_mesh_key，user_device_schedule，device_group(这些暂不影响重新添加主控,其他业务数据自行在app端操作删除)
+- 主控解绑只删除了user_device表相关数据,以及给非虚 子设备发送了/thing/service/topology/delete 拓扑关系变化-子设备删除解绑的消息
+- 调用解绑接口前前请自行判断是否需要解绑(判断是否是烧重的设备id)
+
+### 设备监控运维相关代码git地址
+
+- git@git.lj-smarthome.com:hotel/hotel-sys.git main分支 mqtt-client-test 模块
+
+### 优化
+ - 后续可考虑写一个简单的监控页面来操作,手动操作调用接口的方式不太方便
+
+
+
